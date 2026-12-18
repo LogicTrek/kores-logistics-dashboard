@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EMPLOYEE
+  CLIENT
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(EMPLOYEE)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  datasets     Dataset[]
+  exclusions   ShipmentExclusion[]
+  visibility   UserVisibility?
+  @@map("users")
+}
+
+model UserVisibility {
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @unique @db.Uuid
+  mode                String   @default("ALL")
+  allowedDestinations Json     @default("[]")
+  allowedConsignees   Json     @default("[]")
+  allowedDatasetIds   Json     @default("[]")
+  allowedShipmentIds  Json     @default("[]")
+  hiddenShipmentIds   Json     @default("[]")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("user_visibilities")
+}
+
+model Dataset {
+  id          String      @id @default(uuid()) @db.Uuid
+  fileName    String
+  recordCount Int         @default(0)
+  destinations Json       @default("[]")
+  uploadedById String     @db.Uuid
+  createdAt   DateTime    @default(now())
+  uploadedBy  User        @relation(fields: [uploadedById], references: [id])
+  shipments   Shipment[]
+  importLog   ImportLog?
+  @@index([createdAt])
+  @@map("datasets")
+}
+
+model Shipment {
+  id              String   @id @default(uuid()) @db.Uuid
+  datasetId       String   @db.Uuid
+  sourceRecordId  String?
+  containerNumber String?
+  billOfLading    String?
+  invoiceNumber   String?
+  carrier         String?
+  destination     String?
+  status          String
+  isExcluded      Boolean  @default(false)
+  isOver65Days    Boolean  @default(false)
+  legBtoB1Days    Int?
+  data            Json
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  dataset         Dataset  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  exclusion       ShipmentExclusion?
+  @@index([datasetId])
+  @@index([containerNumber])
+  @@index([destination])
+  @@index([status])
+  @@map("shipments")
+}
+
+model ShipmentExclusion {
+  id         String   @id @default(uuid()) @db.Uuid
+  shipmentId String   @unique @db.Uuid
+  userId     String   @db.Uuid
+  reason     String?
+  createdAt  DateTime @default(now())
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id])
+  @@map("shipment_exclusions")
+}
+
+model ImportLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  datasetId      String   @unique @db.Uuid
+  totalRecords   Int
+  validRecords   Int
+  missingContainer Int    @default(0)
+  duplicates     Int      @default(0)
+  invalidDates   Int      @default(0)
+  incomplete     Int      @default(0)
+  warnings       Json     @default("[]")
+  createdAt      DateTime @default(now())
+  dataset        Dataset  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  @@map("import_logs")
+}
