@@ -6,8 +6,9 @@ import ShipmentDetails from '../components/ShipmentDetails.jsx';
 import { CarrierBarChart, StatusPieChart, MonthlyTrendChart } from '../components/ShipmentCharts.jsx';
 import { calculateKPIs, buildChartData } from '../utils/shipmentCalculations.js';
 
-export default function DestinationPage({ shipments, destination, globalSearch }) {
+export default function DestinationPage({ shipments, destination, globalSearch, userRole }) {
   const [selected, setSelected] = useState(null);
+  const showCarrierChart = userRole !== 'CLIENT';
 
   const destShipments = shipments.filter(s => s.destination === destination && !s.isExcluded);
   const kpis = calculateKPIs(destShipments);
@@ -30,9 +31,9 @@ export default function DestinationPage({ shipments, destination, globalSearch }
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className={`grid grid-cols-1 md:grid-cols-2 ${showCarrierChart ? 'xl:grid-cols-3' : ''} gap-4`}>
         <StatusPieChart data={charts.statusData} />
-        <CarrierBarChart data={charts.carrierData} />
+        {showCarrierChart && <CarrierBarChart data={charts.carrierData} />}
         <MonthlyTrendChart data={charts.monthlyData} />
       </div>
 

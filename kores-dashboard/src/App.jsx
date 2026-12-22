@@ -155,7 +155,14 @@ export default function App() {
   const renderPage = () => {
     if (page.startsWith('dest_')) {
       const destination = page.replace('dest_', '');
-      return <DestinationPage shipments={activeShipments} destination={destination} globalSearch={searchQuery} />;
+      return (
+        <DestinationPage
+          shipments={activeShipments}
+          destination={destination}
+          globalSearch={searchQuery}
+          userRole={authUser.role}
+        />
+      );
     }
 
     switch (page) {
