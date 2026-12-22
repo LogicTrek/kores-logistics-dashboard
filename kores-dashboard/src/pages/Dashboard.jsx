@@ -6,7 +6,7 @@ import ShipmentTable from '../components/ShipmentTable.jsx';
 import ShipmentDetails from '../components/ShipmentDetails.jsx';
 import { exportToExcel } from '../utils/exportUtils.js';
 
-export default function Dashboard({ shipments, kpis, chartData, globalSearch }) {
+export default function Dashboard({ shipments, kpis, chartData, globalSearch, userRole }) {
   const [selected, setSelected] = useState(null);
 
   if (!kpis) return null;
@@ -97,7 +97,7 @@ export default function Dashboard({ shipments, kpis, chartData, globalSearch }) 
       </div>
 
       {/* Charts */}
-      <ShipmentCharts chartData={chartData} />
+      <ShipmentCharts chartData={chartData} showCarrierChart={userRole !== 'CLIENT'} />
 
       {/* Shipments Table */}
       <div>

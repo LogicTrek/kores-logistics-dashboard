@@ -167,6 +167,7 @@ export default function App() {
             chartData={chartData}
             globalSearch={searchQuery}
             onNavigate={handleNavigate}
+            userRole={authUser.role}
           />
         );
       case 'all':

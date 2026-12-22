@@ -125,7 +125,7 @@ export function TransitTimeChart({ data }) {
   );
 }
 
-export default function ShipmentCharts({ chartData }) {
+export default function ShipmentCharts({ chartData, showCarrierChart = true }) {
   if (!chartData) return null;
   const { carrierData, monthlyData, statusData, destinationData, transitByDestination } = chartData;
 
@@ -133,7 +133,7 @@ export default function ShipmentCharts({ chartData }) {
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       <DestinationPieChart data={destinationData} />
       <StatusPieChart data={statusData} />
-      <CarrierBarChart data={carrierData} />
+      {showCarrierChart && <CarrierBarChart data={carrierData} />}
       <MonthlyTrendChart data={monthlyData} />
       <TransitTimeChart data={transitByDestination} />
     </div>
