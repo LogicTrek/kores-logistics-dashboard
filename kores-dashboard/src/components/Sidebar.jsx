@@ -41,13 +41,13 @@ export default function Sidebar({
     })),
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     ...(canEdit
-      ? [
-          { id: 'manual', label: 'Manual Entry', icon: PlusCircle, alwaysEnabled: true },
-          { id: 'import', label: 'Data Import', icon: Upload, alwaysEnabled: true },
-        ]
+      ? [{ id: 'manual', label: 'Manual Entry', icon: PlusCircle, alwaysEnabled: true }]
       : []),
     ...(isAdmin
-      ? [{ id: 'admin', label: 'Administration', icon: Shield, alwaysEnabled: true }]
+      ? [
+          { id: 'import', label: 'Data Import', icon: Upload, alwaysEnabled: true },
+          { id: 'admin', label: 'Administration', icon: Shield, alwaysEnabled: true },
+        ]
       : []),
   ];
 

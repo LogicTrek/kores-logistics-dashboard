@@ -131,8 +131,8 @@ export default function App() {
 
   const handleNavigate = useCallback(
     (id) => {
-      if (id === 'admin' && !isAdmin) return;
-      if ((id === 'manual' || id === 'import') && !canEdit) return;
+      if ((id === 'admin' || id === 'import') && !isAdmin) return;
+      if (id === 'manual' && !canEdit) return;
       setPage(id);
       setSearchQuery('');
     },
@@ -140,8 +140,8 @@ export default function App() {
   );
 
   const handleUploadClick = useCallback(() => {
-    if (canEdit) setPage('import');
-  }, [canEdit]);
+    if (isAdmin) setPage('import');
+  }, [isAdmin]);
 
   // Resolve page title for dynamic destination pages
   const getPageMeta = () => {
@@ -196,7 +196,7 @@ export default function App() {
         if (!isAdmin) return null;
         return <AdminPage currentUserId={authUser.id} />;
       case 'import':
-        if (!canEdit) return null;
+        if (!isAdmin) return null;
         return (
           <UploadPanel
             onFile={handleFile}
@@ -382,7 +382,7 @@ export default function App() {
                 </div>
               )}
 
-              {canEdit && (
+              {isAdmin && (
                 <button onClick={handleUploadClick} className="btn-primary text-xs md:text-sm py-1.5 px-2.5 md:px-3 whitespace-nowrap">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   <span className="hidden sm:inline">Upload Excel</span>

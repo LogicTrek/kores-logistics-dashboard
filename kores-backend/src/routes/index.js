@@ -11,6 +11,7 @@ import {
 import { createDataset, listDatasets, getDataset, deleteDataset } from '../controllers/datasetController.js';
 import { createShipment, listShipments, toggleExclusion } from '../controllers/shipmentController.js';
 import { kpis, analytics } from '../controllers/dashboardController.js';
+import { syncSheet } from '../controllers/syncSheetController.js';
 import { authenticate, requireAdmin, requireRoles } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -18,6 +19,7 @@ const router = Router();
 
 router.post('/auth/login', asyncHandler(login));
 router.get('/auth/me', authenticate, asyncHandler(me));
+router.post('/sync-sheet', asyncHandler(syncSheet));
 
 // Admin-only user & visibility management
 router.get('/users', authenticate, requireAdmin, asyncHandler(listUsers));
