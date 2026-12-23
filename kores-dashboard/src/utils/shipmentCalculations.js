@@ -102,25 +102,29 @@ export function buildChartData(shipments) {
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count);
 
-  // Monthly shipment volumes (by actual sailing date or ETD)
-  const monthlyMap = {};
-  active.forEach(s => {
-    const dateRef = s.actualSailingDate || s.etd || s.stuffingDate;
-    if (!dateRef) return;
-    const key = dateRef.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
-    monthlyMap[key] = (monthlyMap[key] || 0) + 1;
-  });
-  const monthlyData = Object.entries(monthlyMap)
-    .map(([month, count]) => ({ month, count }))
-    .sort((a, b) => {
-      // Sort by parsing month string
-      const parse = str => {
-        const [m, y] = str.split(' ');
-        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        return parseInt('20' + y) * 12 + months.indexOf(m);
-      };
-      return parse(a.month) - parse(b.month);
+  const buildMonthlyCounts = (rows, getDate) => {
+    const map = {};
+    rows.forEach(s => {
+      const dateRef = getDate(s);
+      if (!(dateRef instanceof Date) || Number.isNaN(dateRef.getTime())) return;
+      const key = dateRef.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+      map[key] = (map[key] || 0) + 1;
     });
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const parse = str => {
+      const [m, y] = str.split(' ');
+      return parseInt('20' + y, 10) * 12 + months.indexOf(m);
+    };
+    return Object.entries(map)
+      .map(([month, count]) => ({ month, count }))
+      .sort((a, b) => parse(a.month) - parse(b.month));
+  };
+
+  // Monthly shipment volumes (by actual sailing date or ETD)
+  const monthlyData = buildMonthlyCounts(active, s => s.actualSailingDate || s.etd || s.stuffingDate);
+
+  // Monthly delivery volumes (by final delivery date)
+  const monthlyDeliveryData = buildMonthlyCounts(active, s => s.deliveryDate);
 
   // Status distribution (3 core statuses)
   const statusData = [
@@ -162,5 +166,5 @@ export function buildChartData(shipments) {
       };
     });
 
-  return { carrierData, monthlyData, statusData, destinationData, transitByDestination, etdVsActual };
+  return { carrierData, monthlyData, monthlyDeliveryData, statusData, destinationData, transitByDestination, etdVsActual };
 }

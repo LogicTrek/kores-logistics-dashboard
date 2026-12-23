@@ -3,7 +3,7 @@ import { Package, CheckCircle, Ship, Truck, Timer, AlertTriangle } from 'lucide-
 import KPICard from '../components/KPICard.jsx';
 import ShipmentTable from '../components/ShipmentTable.jsx';
 import ShipmentDetails from '../components/ShipmentDetails.jsx';
-import { CarrierBarChart, StatusPieChart, MonthlyTrendChart } from '../components/ShipmentCharts.jsx';
+import { CarrierBarChart, StatusPieChart, MonthlyTrendChart, MonthlyDeliveryChart } from '../components/ShipmentCharts.jsx';
 import { calculateKPIs, buildChartData } from '../utils/shipmentCalculations.js';
 
 export default function DestinationPage({ shipments, destination, globalSearch, userRole }) {
@@ -35,6 +35,7 @@ export default function DestinationPage({ shipments, destination, globalSearch, 
         <StatusPieChart data={charts.statusData} />
         {showCarrierChart && <CarrierBarChart data={charts.carrierData} />}
         <MonthlyTrendChart data={charts.monthlyData} />
+        <MonthlyDeliveryChart data={charts.monthlyDeliveryData} />
       </div>
 
       <ShipmentTable

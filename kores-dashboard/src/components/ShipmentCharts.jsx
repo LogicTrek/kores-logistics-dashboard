@@ -108,6 +108,29 @@ export function MonthlyTrendChart({ data }) {
   );
 }
 
+export function MonthlyDeliveryChart({ data }) {
+  if (!data || data.length === 0) return null;
+  return (
+    <ChartCard title="Monthly Delivery Volumes">
+      <ResponsiveContainer width="100%" height={200}>
+        <AreaChart data={data} margin={{ left: 0, right: 10 }}>
+          <defs>
+            <linearGradient id="delivGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#16A36A" stopOpacity={0.18} />
+              <stop offset="95%" stopColor="#16A36A" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+          <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+          <Tooltip content={<CUSTOM_TOOLTIP />} />
+          <Area type="monotone" dataKey="count" stroke="#16A36A" strokeWidth={2} fill="url(#delivGrad)" name="Deliveries" />
+        </AreaChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  );
+}
+
 export function TransitTimeChart({ data }) {
   if (!data || data.length === 0) return null;
   return (
@@ -127,7 +150,7 @@ export function TransitTimeChart({ data }) {
 
 export default function ShipmentCharts({ chartData, showCarrierChart = true }) {
   if (!chartData) return null;
-  const { carrierData, monthlyData, statusData, destinationData, transitByDestination } = chartData;
+  const { carrierData, monthlyData, monthlyDeliveryData, statusData, destinationData, transitByDestination } = chartData;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -135,6 +158,7 @@ export default function ShipmentCharts({ chartData, showCarrierChart = true }) {
       <StatusPieChart data={statusData} />
       {showCarrierChart && <CarrierBarChart data={carrierData} />}
       <MonthlyTrendChart data={monthlyData} />
+      <MonthlyDeliveryChart data={monthlyDeliveryData} />
       <TransitTimeChart data={transitByDestination} />
     </div>
   );
